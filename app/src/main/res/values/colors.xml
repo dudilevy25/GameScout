@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="background_main">#0F0F13</color>
+    <color name="surface_cards">#1A1A1F</color>
+    <color name="primary_neon">#B85CF6</color>
+    <color name="primary_dark">#7C2CE8</color>
+    <color name="secondary_electric">#5B3DFF</color>
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#A1A1AF</color>
+    <color name="border_dark">#2A2A32</color>
+</resources>
