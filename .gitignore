@@ -1,0 +1,52 @@
+# Build artifacts
+.gradle/
+build/
+app/build/
+*.apk
+*.aar
+*.jar
+
+# Local configuration
+local.properties
+
+# IntelliJ/Android Studio files
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Android specific
+captures/
+.externalNativeBuild/
+.cxx/
+output.json
+
+# Log files
+*.log
+
+# Keystore files (NEVER commit your production keystore)
+*.jks
+*.keystore
+*.p12
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# User-specific files
+.navigation/
+.agent/
+.artifacts/
+
+# Gradle signing files
+signing.properties
+
+# Crashlytics mapping files
+com_crashlytics_export_strings.xml
+
+# NDK
+obj/
+
+# Backup files
+*.bak
+*~
