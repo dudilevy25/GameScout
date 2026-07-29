@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "175755561862",
+    "project_id": "gamescout-687dd",
+    "storage_bucket": "gamescout-687dd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:175755561862:android:251952431f6fb25bb3fa07",
+        "android_client_info": {
+          "package_name": "com.example.gamescout"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCGx0jZfkyuMp4OX8WZnOEau8j9Nl9M5CU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
