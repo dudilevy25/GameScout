@@ -1,0 +1,287 @@
+package com.example.gamescout.ui;
+
+import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+
+import com.example.gamescout.R;
+import com.example.gamescout.adapter.GameAdapter;
+import com.example.gamescout.api.RetrofitClient;
+import com.example.gamescout.databinding.FragmentHomeBinding;
+import com.example.gamescout.model.Game;
+import com.example.gamescout.util.FavoritesManager;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.chip.ChipGroup;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Random;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+public class HomeFragment extends Fragment implements GameAdapter.OnGameClickListener {
+
+    private FragmentHomeBinding binding;
+    private List<Game> allGames = new ArrayList<>();
+    private List<Game> displayedGames = new ArrayList<>();
+    private GameAdapter adapter;
+    private FavoritesManager favoritesManager;
+
+    private String currentQuery = "";
+    private String selectedGenre = "all";
+    private String selectedPlatform = "all";
+    private String selectedYear = "";
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        binding = FragmentHomeBinding.inflate(inflater, container, false);
+        return binding.getRoot();
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        favoritesManager = new FavoritesManager();
+        setupRecyclerView();
+        loadGames();
+
+        binding.retryButton.setOnClickListener(v -> loadGames());
+
+        binding.surpriseMeButton.setOnClickListener(v -> {
+            if (!displayedGames.isEmpty()) {
+                int randomIndex = new Random().nextInt(displayedGames.size());
+                openGameDetails(displayedGames.get(randomIndex));
+            } else {
+                Toast.makeText(getContext(), "No games available", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        binding.searchEditText.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                currentQuery = s.toString();
+                applyFilters();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {}
+        });
+
+        binding.filterButton.setOnClickListener(v -> showFilterBottomSheet());
+
+        binding.categoryChipGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            if (checkedIds.isEmpty()) {
+                selectedGenre = "all";
+            } else {
+                int checkedId = checkedIds.get(0);
+                if (checkedId == R.id.chip_all) {
+                    selectedGenre = "all";
+                } else if (checkedId == R.id.chip_shooter) {
+                    selectedGenre = "shooter";
+                } else if (checkedId == R.id.chip_mmorpg) {
+                    selectedGenre = "mmorpg";
+                } else if (checkedId == R.id.chip_strategy) {
+                    selectedGenre = "strategy";
+                } else if (checkedId == R.id.chip_racing) {
+                    selectedGenre = "racing";
+                } else if (checkedId == R.id.chip_sports) {
+                    selectedGenre = "sports";
+                }
+            }
+            applyFilters();
+        });
+    }
+
+    private void showFilterBottomSheet() {
+        BottomSheetDialog bottomSheetDialog = new BottomSheetDialog(requireContext());
+        View view = getLayoutInflater().inflate(R.layout.layout_filter_bottom_sheet, null);
+        bottomSheetDialog.setContentView(view);
+
+        ChipGroup platformChipGroup = view.findViewById(R.id.platform_chip_group_bs);
+        android.widget.EditText yearEditText = view.findViewById(R.id.year_edit_text_bs);
+        android.widget.Button applyButton = view.findViewById(R.id.apply_filters_button);
+
+        if (selectedPlatform.equalsIgnoreCase("pc")) {
+            platformChipGroup.check(R.id.chip_pc_bs);
+        } else if (selectedPlatform.equalsIgnoreCase("browser")) {
+            platformChipGroup.check(R.id.chip_browser_bs);
+        } else {
+            platformChipGroup.check(R.id.chip_platform_all_bs);
+        }
+        yearEditText.setText(selectedYear);
+
+        applyButton.setOnClickListener(v -> {
+            int checkedId = platformChipGroup.getCheckedChipId();
+            if (checkedId == R.id.chip_pc_bs) {
+                selectedPlatform = "pc";
+            } else if (checkedId == R.id.chip_browser_bs) {
+                selectedPlatform = "browser";
+            } else {
+                selectedPlatform = "all";
+            }
+            selectedYear = yearEditText.getText().toString();
+            applyFilters();
+            bottomSheetDialog.dismiss();
+        });
+
+        bottomSheetDialog.show();
+    }
+
+    private void setupRecyclerView() {
+        adapter = new GameAdapter(displayedGames, this);
+        binding.recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        binding.recyclerView.setAdapter(adapter);
+    }
+
+    private void loadGames() {
+        showLoading();
+        RetrofitClient.getApiService().getGames().enqueue(new Callback<List<Game>>() {
+            @Override
+            public void onResponse(Call<List<Game>> call, Response<List<Game>> response) {
+                if (isAdded() && binding != null) {
+                    if (response.isSuccessful() && response.body() != null) {
+                        allGames = response.body();
+                        loadFavoritesAndApplyFilters();
+                        showContent();
+                    } else {
+                        showError();
+                    }
+                }
+            }
+
+            @Override
+            public void onFailure(Call<List<Game>> call, Throwable t) {
+                if (isAdded() && binding != null) {
+                    showError();
+                }
+            }
+        });
+    }
+
+    private void loadFavoritesAndApplyFilters() {
+        favoritesManager.getFavorites(favorites -> {
+            if (isAdded() && binding != null) {
+                Set<Integer> favoriteIds = new HashSet<>();
+                for (Game game : favorites) {
+                    favoriteIds.add(game.getId());
+                }
+                if (adapter != null) {
+                    adapter.setFavoriteIds(favoriteIds);
+                }
+                applyFilters();
+            }
+        });
+    }
+
+    private void applyFilters() {
+        String query = currentQuery.toLowerCase();
+        
+        List<Game> filtered = new ArrayList<>();
+        for (Game g : allGames) {
+            boolean matchesQuery = g.getTitle().toLowerCase().contains(query);
+            boolean matchesGenre = selectedGenre.equalsIgnoreCase("all") || 
+                                   g.getGenre().equalsIgnoreCase(selectedGenre);
+            boolean matchesPlatform = selectedPlatform.equalsIgnoreCase("all") || 
+                                      g.getPlatform().toLowerCase().contains(selectedPlatform.toLowerCase());
+            boolean matchesYear = selectedYear.isEmpty() || 
+                                  (g.getRelease_date() != null && g.getRelease_date().contains(selectedYear));
+            
+            if (matchesQuery && matchesGenre && matchesPlatform && matchesYear) {
+                filtered.add(g);
+            }
+        }
+        
+        displayedGames.clear();
+        displayedGames.addAll(filtered);
+        if (adapter != null) {
+            adapter.updateList(filtered);
+        }
+    }
+
+    private void showLoading() {
+        binding.progressBar.setVisibility(View.VISIBLE);
+        binding.recyclerView.setVisibility(View.GONE);
+        binding.errorTextView.setVisibility(View.GONE);
+        binding.retryButton.setVisibility(View.GONE);
+    }
+
+    private void showContent() {
+        binding.progressBar.setVisibility(View.GONE);
+        binding.recyclerView.setVisibility(View.VISIBLE);
+        binding.errorTextView.setVisibility(View.GONE);
+        binding.retryButton.setVisibility(View.GONE);
+    }
+
+    private void showError() {
+        binding.progressBar.setVisibility(View.GONE);
+        binding.recyclerView.setVisibility(View.GONE);
+        binding.errorTextView.setVisibility(View.VISIBLE);
+        binding.retryButton.setVisibility(View.VISIBLE);
+    }
+
+    @Override
+    public void onGameClick(Game game) {
+        openGameDetails(game);
+    }
+
+    @Override
+    public void onFavoriteClick(Game game) {
+        favoritesManager.isFavorite(game.getId(), isFavorite -> {
+            if (isFavorite) {
+                favoritesManager.removeFavorite(game.getId(), (success, message) -> {
+                    if (success && isAdded() && binding != null) {
+                        Toast.makeText(getContext(), "Removed from favorites", Toast.LENGTH_SHORT).show();
+                        loadFavoritesAndApplyFilters();
+                    }
+                });
+            } else {
+                favoritesManager.addFavorite(game, (success, message) -> {
+                    if (success && isAdded() && binding != null) {
+                        Toast.makeText(getContext(), "Added to favorites", Toast.LENGTH_SHORT).show();
+                        loadFavoritesAndApplyFilters();
+                    }
+                });
+            }
+        });
+    }
+
+    private void openGameDetails(Game game) {
+        getParentFragmentManager().beginTransaction()
+                .replace(R.id.fragment_container, GameDetailsFragment.newInstance(game.getId()))
+                .addToBackStack(null)
+                .commit();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (adapter != null) {
+            loadFavoritesAndApplyFilters();
+        }
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+}
