@@ -21,6 +21,7 @@ import com.example.gamescout.databinding.FragmentHomeBinding;
 import com.example.gamescout.model.Game;
 import com.example.gamescout.util.FavoritesManager;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 
 import java.util.ArrayList;
@@ -89,28 +90,6 @@ public class HomeFragment extends Fragment implements GameAdapter.OnGameClickLis
         });
 
         binding.filterButton.setOnClickListener(v -> showFilterBottomSheet());
-
-        binding.categoryChipGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            if (checkedIds.isEmpty()) {
-                selectedGenre = "all";
-            } else {
-                int checkedId = checkedIds.get(0);
-                if (checkedId == R.id.chip_all) {
-                    selectedGenre = "all";
-                } else if (checkedId == R.id.chip_shooter) {
-                    selectedGenre = "shooter";
-                } else if (checkedId == R.id.chip_mmorpg) {
-                    selectedGenre = "mmorpg";
-                } else if (checkedId == R.id.chip_strategy) {
-                    selectedGenre = "strategy";
-                } else if (checkedId == R.id.chip_racing) {
-                    selectedGenre = "racing";
-                } else if (checkedId == R.id.chip_sports) {
-                    selectedGenre = "sports";
-                }
-            }
-            applyFilters();
-        });
     }
 
     private void showFilterBottomSheet() {
@@ -118,9 +97,25 @@ public class HomeFragment extends Fragment implements GameAdapter.OnGameClickLis
         View view = getLayoutInflater().inflate(R.layout.layout_filter_bottom_sheet, null);
         bottomSheetDialog.setContentView(view);
 
+        ChipGroup genreChipGroup = view.findViewById(R.id.genre_chip_group_bs);
         ChipGroup platformChipGroup = view.findViewById(R.id.platform_chip_group_bs);
         android.widget.EditText yearEditText = view.findViewById(R.id.year_edit_text_bs);
         android.widget.Button applyButton = view.findViewById(R.id.apply_filters_button);
+
+        // Pre-select current genre
+        if (selectedGenre.equalsIgnoreCase("shooter")) {
+            genreChipGroup.check(R.id.chip_shooter_bs);
+        } else if (selectedGenre.equalsIgnoreCase("mmorpg")) {
+            genreChipGroup.check(R.id.chip_mmorpg_bs);
+        } else if (selectedGenre.equalsIgnoreCase("strategy")) {
+            genreChipGroup.check(R.id.chip_strategy_bs);
+        } else if (selectedGenre.equalsIgnoreCase("racing")) {
+            genreChipGroup.check(R.id.chip_racing_bs);
+        } else if (selectedGenre.equalsIgnoreCase("sports")) {
+            genreChipGroup.check(R.id.chip_sports_bs);
+        } else {
+            genreChipGroup.check(R.id.chip_all_bs);
+        }
 
         if (selectedPlatform.equalsIgnoreCase("pc")) {
             platformChipGroup.check(R.id.chip_pc_bs);
@@ -132,15 +127,35 @@ public class HomeFragment extends Fragment implements GameAdapter.OnGameClickLis
         yearEditText.setText(selectedYear);
 
         applyButton.setOnClickListener(v -> {
-            int checkedId = platformChipGroup.getCheckedChipId();
-            if (checkedId == R.id.chip_pc_bs) {
+            // Get genre
+            int checkedGenreId = genreChipGroup.getCheckedChipId();
+            if (checkedGenreId == R.id.chip_shooter_bs) {
+                selectedGenre = "shooter";
+            } else if (checkedGenreId == R.id.chip_mmorpg_bs) {
+                selectedGenre = "mmorpg";
+            } else if (checkedGenreId == R.id.chip_strategy_bs) {
+                selectedGenre = "strategy";
+            } else if (checkedGenreId == R.id.chip_racing_bs) {
+                selectedGenre = "racing";
+            } else if (checkedGenreId == R.id.chip_sports_bs) {
+                selectedGenre = "sports";
+            } else {
+                selectedGenre = "all";
+            }
+
+            // Get platform
+            int checkedPlatformId = platformChipGroup.getCheckedChipId();
+            if (checkedPlatformId == R.id.chip_pc_bs) {
                 selectedPlatform = "pc";
-            } else if (checkedId == R.id.chip_browser_bs) {
+            } else if (checkedPlatformId == R.id.chip_browser_bs) {
                 selectedPlatform = "browser";
             } else {
                 selectedPlatform = "all";
             }
+
             selectedYear = yearEditText.getText().toString();
+            
+            Log.d(TAG, "Applied filters: Genre=" + selectedGenre + ", Platform=" + selectedPlatform + ", Year=" + selectedYear);
             applyFilters();
             bottomSheetDialog.dismiss();
         });

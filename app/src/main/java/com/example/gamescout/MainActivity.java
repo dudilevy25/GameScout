@@ -13,7 +13,6 @@ import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
 import com.example.gamescout.databinding.ActivityMainBinding;
-import com.example.gamescout.ui.DiscoverFragment;
 import com.example.gamescout.ui.FavoritesFragment;
 import com.example.gamescout.ui.HomeFragment;
 import com.example.gamescout.ui.LoginFragment;
@@ -69,8 +68,6 @@ public class MainActivity extends AppCompatActivity {
             int itemId = item.getItemId();
             if (itemId == R.id.nav_home) {
                 fragment = new HomeFragment();
-            } else if (itemId == R.id.nav_discover) {
-                fragment = new DiscoverFragment();
             } else if (itemId == R.id.nav_favorites) {
                 fragment = new FavoritesFragment();
             } else if (itemId == R.id.nav_profile) {
