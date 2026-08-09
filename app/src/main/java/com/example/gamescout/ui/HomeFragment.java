@@ -20,13 +20,16 @@ import com.example.gamescout.api.RetrofitClient;
 import com.example.gamescout.databinding.FragmentHomeBinding;
 import com.example.gamescout.model.Game;
 import com.example.gamescout.util.FavoritesManager;
+import com.example.gamescout.util.RecommendationEngine;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -48,6 +51,7 @@ public class HomeFragment extends Fragment implements GameAdapter.OnGameClickLis
     private String selectedGenre = "all";
     private String selectedPlatform = "all";
     private String selectedYear = "";
+    private String favoriteGenre = "all";
 
     @Nullable
     @Override
@@ -66,14 +70,7 @@ public class HomeFragment extends Fragment implements GameAdapter.OnGameClickLis
 
         binding.retryButton.setOnClickListener(v -> loadGames());
 
-        binding.surpriseMeButton.setOnClickListener(v -> {
-            if (!displayedGames.isEmpty()) {
-                int randomIndex = new Random().nextInt(displayedGames.size());
-                openGameDetails(displayedGames.get(randomIndex));
-            } else {
-                Toast.makeText(getContext(), "No games available", Toast.LENGTH_SHORT).show();
-            }
-        });
+        binding.surpriseMeButton.setOnClickListener(v -> surpriseMe());
 
         binding.searchEditText.addTextChangedListener(new TextWatcher() {
             @Override
@@ -201,15 +198,67 @@ public class HomeFragment extends Fragment implements GameAdapter.OnGameClickLis
         favoritesManager.getFavorites(favorites -> {
             if (isAdded() && binding != null) {
                 Set<Integer> favoriteIds = new HashSet<>();
+                HashMap<String, Integer> genreCount = new HashMap<>();
+
                 for (Game game : favorites) {
                     favoriteIds.add(game.getId());
+                    if (game.getGenre() != null) {
+                        genreCount.put(game.getGenre(), genreCount.getOrDefault(game.getGenre(), 0) + 1);
+                    }
                 }
+
+                // Determine the most favorite genre
+                String topGenre = "all";
+                int max = 0;
+                for (Map.Entry<String, Integer> entry : genreCount.entrySet()) {
+                    if (entry.getValue() > max) {
+                        max = entry.getValue();
+                        topGenre = entry.getKey();
+                    }
+                }
+                favoriteGenre = topGenre;
+                Log.d(TAG, "Detected favorite genre for recommendations: " + favoriteGenre);
+
                 if (adapter != null) {
                     adapter.setFavoriteIds(favoriteIds);
                 }
                 applyFilters();
             }
         });
+    }
+
+    private void surpriseMe() {
+        if (allGames.isEmpty()) {
+            Toast.makeText(getContext(), "Games still loading...", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        List<RecommendationEngine.ScoredGame> recommendations;
+        
+        // If filters are active, pick from displayed games
+        if (!selectedGenre.equalsIgnoreCase("all") || !selectedPlatform.equalsIgnoreCase("all") || !currentQuery.isEmpty()) {
+            if (displayedGames.isEmpty()) {
+                Toast.makeText(getContext(), "No games match your current filters", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            int randomIndex = new Random().nextInt(displayedGames.size());
+            openGameDetails(displayedGames.get(randomIndex));
+        } else {
+            // Use smart recommendations based on user history
+            recommendations = RecommendationEngine.recommend(allGames, favoriteGenre, "all");
+            
+            // Pick a random game from the top 10 results to keep it surprising
+            int limit = Math.min(10, recommendations.size());
+            if (limit > 0) {
+                int randomIndex = new Random().nextInt(limit);
+                openGameDetails(recommendations.get(randomIndex).getGame());
+                Log.d(TAG, "Surprise Me: Recommended a " + favoriteGenre + " game");
+            } else {
+                // Fallback to absolute random if no recommendations
+                int randomIndex = new Random().nextInt(allGames.size());
+                openGameDetails(allGames.get(randomIndex));
+            }
+        }
     }
 
     private void applyFilters() {
