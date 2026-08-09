@@ -3,6 +3,7 @@ package com.example.gamescout.ui;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -35,6 +36,7 @@ import retrofit2.Response;
 
 public class HomeFragment extends Fragment implements GameAdapter.OnGameClickListener {
 
+    private static final String TAG = "HomeFragment";
     private FragmentHomeBinding binding;
     private List<Game> allGames = new ArrayList<>();
     private List<Game> displayedGames = new ArrayList<>();
@@ -160,9 +162,11 @@ public class HomeFragment extends Fragment implements GameAdapter.OnGameClickLis
                 if (isAdded() && binding != null) {
                     if (response.isSuccessful() && response.body() != null) {
                         allGames = response.body();
+                        Log.d(TAG, "Successfully loaded " + allGames.size() + " games from API");
                         loadFavoritesAndApplyFilters();
                         showContent();
                     } else {
+                        Log.e(TAG, "Failed to load games: " + response.code());
                         showError();
                     }
                 }
@@ -171,6 +175,7 @@ public class HomeFragment extends Fragment implements GameAdapter.OnGameClickLis
             @Override
             public void onFailure(Call<List<Game>> call, Throwable t) {
                 if (isAdded() && binding != null) {
+                    Log.e(TAG, "Error fetching games", t);
                     showError();
                 }
             }

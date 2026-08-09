@@ -1,6 +1,7 @@
 package com.example.gamescout.ui;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -25,6 +26,7 @@ import java.util.Map;
 
 public class ProfileFragment extends Fragment {
 
+    private static final String TAG = "ProfileFragment";
     private FragmentProfileBinding binding;
     private FirebaseAuth mAuth;
     private FirebaseFirestore db;
@@ -58,6 +60,7 @@ public class ProfileFragment extends Fragment {
                         if (isAdded() && documentSnapshot.exists()) {
                             User user = documentSnapshot.toObject(User.class);
                             if (user != null) {
+                                Log.d(TAG, "Loaded profile for: " + user.getUsername());
                                 binding.usernameText.setText(user.getUsername());
                                 binding.emailText.setText(user.getEmail());
                             }
@@ -65,6 +68,7 @@ public class ProfileFragment extends Fragment {
                     })
                     .addOnFailureListener(e -> {
                         if (isAdded()) {
+                            Log.e(TAG, "Error loading profile", e);
                             Toast.makeText(getContext(), "Failed to load profile", Toast.LENGTH_SHORT).show();
                         }
                     });

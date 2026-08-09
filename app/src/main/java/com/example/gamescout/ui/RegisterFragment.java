@@ -1,6 +1,7 @@
 package com.example.gamescout.ui;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -19,6 +20,7 @@ import com.google.firebase.firestore.FirebaseFirestore;
 
 public class RegisterFragment extends Fragment {
 
+    private static final String TAG = "RegisterFragment";
     private FragmentRegisterBinding binding;
     private FirebaseAuth mAuth;
     private FirebaseFirestore db;
@@ -67,11 +69,13 @@ public class RegisterFragment extends Fragment {
                     if (task.isSuccessful()) {
                         FirebaseUser firebaseUser = mAuth.getCurrentUser();
                         if (firebaseUser != null) {
+                            Log.d(TAG, "Auth user created: " + email);
                             saveUserToFirestore(firebaseUser.getUid(), username, email);
                         } else {
                             handleFailure(getString(R.string.register_failed));
                         }
                     } else {
+                        Log.e(TAG, "Auth creation failed", task.getException());
                         handleFailure(task.getException() != null ? task.getException().getMessage() : getString(R.string.register_failed));
                     }
                 });
@@ -84,11 +88,15 @@ public class RegisterFragment extends Fragment {
                 .set(user)
                 .addOnSuccessListener(aVoid -> {
                     if (isAdded()) {
+                        Log.d(TAG, "User profile saved to Firestore: " + username);
                         Toast.makeText(getContext(), getString(R.string.register_success), Toast.LENGTH_SHORT).show();
                         navigateToHome();
                     }
                 })
-                .addOnFailureListener(e -> handleFailure(e.getMessage()));
+                .addOnFailureListener(e -> {
+                    Log.e(TAG, "Failed to save user profile", e);
+                    handleFailure(e.getMessage());
+                });
     }
 
     private void handleFailure(String message) {

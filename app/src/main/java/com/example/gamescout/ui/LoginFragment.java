@@ -1,6 +1,7 @@
 package com.example.gamescout.ui;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -16,6 +17,7 @@ import com.google.firebase.auth.FirebaseAuth;
 
 public class LoginFragment extends Fragment {
 
+    private static final String TAG = "LoginFragment";
     private FragmentLoginBinding binding;
     private FirebaseAuth mAuth;
 
@@ -64,8 +66,10 @@ public class LoginFragment extends Fragment {
                         binding.progressBar.setVisibility(View.GONE);
                         binding.btnLogin.setText(R.string.login_button);
                         if (task.isSuccessful()) {
+                            Log.d(TAG, "Login successful for user: " + email);
                             navigateToHome();
                         } else {
+                            Log.e(TAG, "Login failed: " + (task.getException() != null ? task.getException().getMessage() : "Unknown error"));
                             Toast.makeText(getContext(), getString(R.string.login_failed), Toast.LENGTH_SHORT).show();
                         }
                     }

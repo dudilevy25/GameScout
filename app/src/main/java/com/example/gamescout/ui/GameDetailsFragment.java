@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -42,6 +43,7 @@ import retrofit2.Response;
 
 public class GameDetailsFragment extends Fragment implements ReviewAdapter.OnReviewClickListener {
 
+    private static final String TAG = "GameDetailsFragment";
     private static final String ARG_GAME_ID = "gameId";
     private int gameId;
     private FragmentGameDetailsBinding binding;
@@ -145,8 +147,10 @@ public class GameDetailsFragment extends Fragment implements ReviewAdapter.OnRev
                     binding.detailsProgressBar.setVisibility(View.GONE);
                     if (response.isSuccessful() && response.body() != null) {
                         currentGameDetails = response.body();
+                        Log.d(TAG, "Loaded details for game: " + currentGameDetails.getTitle());
                         bindData(currentGameDetails);
                     } else {
+                        Log.e(TAG, "Failed to load game details: " + response.code());
                         Toast.makeText(getContext(), "Failed to load details", Toast.LENGTH_SHORT).show();
                     }
                 }
@@ -156,6 +160,7 @@ public class GameDetailsFragment extends Fragment implements ReviewAdapter.OnRev
             public void onFailure(@NonNull Call<GameDetails> call, @NonNull Throwable t) {
                 if (isAdded() && binding != null) {
                     binding.detailsProgressBar.setVisibility(View.GONE);
+                    Log.e(TAG, "Error fetching game details", t);
                     Toast.makeText(getContext(), "Error: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                 }
             }

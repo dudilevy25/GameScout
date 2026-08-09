@@ -1,5 +1,7 @@
 package com.example.gamescout.util;
 
+import android.util.Log;
+
 import com.example.gamescout.model.Game;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -11,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 public class FavoritesManager {
+    private static final String TAG = "FavoritesManager";
     private final FirebaseFirestore db;
     private final String userId;
 
@@ -56,9 +59,11 @@ public class FavoritesManager {
                 .document(String.valueOf(game.getId()))
                 .set(favorite)
                 .addOnSuccessListener(aVoid -> {
+                    Log.d(TAG, "Game added to favorites: " + game.getTitle());
                     if (listener != null) listener.onComplete(true, "Added to favorites");
                 })
                 .addOnFailureListener(e -> {
+                    Log.e(TAG, "Error adding favorite", e);
                     if (listener != null) listener.onComplete(false, e.getMessage());
                 });
     }
@@ -73,9 +78,11 @@ public class FavoritesManager {
                 .document(String.valueOf(gameId))
                 .delete()
                 .addOnSuccessListener(aVoid -> {
+                    Log.d(TAG, "Game removed from favorites: " + gameId);
                     if (listener != null) listener.onComplete(true, "Removed from favorites");
                 })
                 .addOnFailureListener(e -> {
+                    Log.e(TAG, "Error removing favorite", e);
                     if (listener != null) listener.onComplete(false, e.getMessage());
                 });
     }
