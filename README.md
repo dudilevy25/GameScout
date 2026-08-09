@@ -93,20 +93,7 @@ GameScout leverages the [FreeToGame API](https://www.freetogame.com/api-doc) to 
 
 - [ ] **Dark Mode Support:** Full system-wide dark theme.
 - [ ] **Push Notifications:** Alerts for new game releases.
-- [ ] **Social Sharing:** Share favorite games with friends.
 - [ ] **Offline Mode:** Basic browsing of cached game data.
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome! If you have suggestions or bug reports, please open an issue or submit a pull request.
-
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
 
 ---
 
