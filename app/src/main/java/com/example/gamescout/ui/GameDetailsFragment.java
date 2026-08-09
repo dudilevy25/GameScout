@@ -95,6 +95,8 @@ public class GameDetailsFragment extends Fragment implements ReviewAdapter.OnRev
 
         binding.btnWriteReview.setOnClickListener(v -> showReviewDialog(userReview));
         
+        binding.detailsShareButton.setOnClickListener(v -> shareGame());
+        
         binding.detailsFavoriteButton.setOnClickListener(v -> {
             if (currentGameDetails == null) return;
             
@@ -188,6 +190,24 @@ public class GameDetailsFragment extends Fragment implements ReviewAdapter.OnRev
                 startActivity(intent);
             }
         });
+    }
+
+    private void shareGame() {
+        if (currentGameDetails == null) return;
+
+        String shareText = getString(R.string.share_game_template,
+                currentGameDetails.getTitle(),
+                currentGameDetails.getGenre(),
+                currentGameDetails.getPlatform(),
+                currentGameDetails.getGame_url());
+
+        Intent shareIntent = new Intent(Intent.ACTION_SEND);
+        shareIntent.setType("text/plain");
+        shareIntent.putExtra(Intent.EXTRA_SUBJECT, currentGameDetails.getTitle());
+        shareIntent.putExtra(Intent.EXTRA_TEXT, shareText);
+
+        startActivity(Intent.createChooser(shareIntent, getString(R.string.share_game_chooser)));
+        Log.d(TAG, "Shared game: " + currentGameDetails.getTitle());
     }
 
     @Override

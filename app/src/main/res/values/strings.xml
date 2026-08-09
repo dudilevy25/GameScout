@@ -66,4 +66,7 @@
     <string name="personalized_message">Since you like %1$s, try these:</string>
     <string name="not_available">N/A</string>
     <string name="none">None</string>
+    <string name="share_game_chooser">Share game via</string>
+    <string name="share_game_template">Check out this game: %1$s\n\nGenre: %2$s\nPlatform: %3$s\n\nPlay here: %4$s\n\nShared via GameScout 🎮</string>
+    <string name="share_button_desc">Share Button</string>
 </resources>
